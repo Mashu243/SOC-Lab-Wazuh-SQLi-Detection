@@ -1,0 +1,18 @@
+# Sekrety i dane lokalne — nigdy nie commituj
+.env
+*.env
+__pycache__/
+*.pyc
+*.log
+*.db
+*.sqlite3
+triage.db
+
+# Surowe alerty z laba (duże, lokalne)
+data/raw/
+data/alerts_*.jsonl
+
+# Klucze i certyfikaty
+*.pem
+*.key
+*.crt
