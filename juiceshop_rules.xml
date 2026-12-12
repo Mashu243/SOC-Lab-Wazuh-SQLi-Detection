@@ -9,12 +9,17 @@
       Wbudowane: 31106 ma <if_sid>31103, 31104, 31105</if_sid> i <id>^200</id>,
       31120 ma <if_sid>31100</if_sid> i <id>^50</id>.
     * Wzorce sa na polu <url> (wyciagnietym przez dekoder), a nie na calym logu.
+    * 100020/100024/100025 maja <if_sid>31100,31108</if_sid> (jak wbudowane 31103),
+      bo 31108 'Ignored URLs' odpala dla prostych URL-i, np. /etc/passwd, i bez tego
+      regula-traversal w ogole nie bylaby sprawdzana.
+    * 100022 (404) w Juice Shop nie odpala, bo SPA zwraca 200 dla nieistniejacych
+      sciezek — regula zostaje dla prawdziwych kodow 404.
       <url type="pcre2"> dziala jak normalny regex.
     * 100020 szuka SQLi w URL, 100024 szuka tez /etc/passwd (curl normalizuje ../).
   -->
 
   <rule id="100020" level="7">
-    <if_sid>31100</if_sid>
+    <if_sid>31100,31108</if_sid>
     <url type="pcre2">(?i)('|%27|%22)(\s|%20|\+)*(or|union|and)(\s|%20|\+)|union(\s|%20|\+)+select|'\s*or\s*'|%27%20or%20</url>
     <description>Juice Shop: Wykryto pojedynczy atak SQL Injection w URL</description>
     <mitre>
@@ -45,7 +50,7 @@
   </rule>
 
   <rule id="100024" level="11">
-    <if_sid>31100</if_sid>
+    <if_sid>31100,31108</if_sid>
     <url type="pcre2">(?i)(\.\./|%2e%2e|%252e|/etc/passwd|/etc/shadow)</url>
     <description>Juice Shop: Wykryto probe ataku Directory / Path Traversal</description>
     <mitre>
@@ -54,7 +59,7 @@
   </rule>
 
   <rule id="100025" level="10">
-    <if_sid>31100</if_sid>
+    <if_sid>31100,31108</if_sid>
     <url type="pcre2">(?i)(&lt;script|%3cscript|onerror\s*=|javascript:|alert\s*\()</url>
     <description>Juice Shop: Wykryto probe ataku Cross-Site Scripting (XSS)</description>
     <mitre>
