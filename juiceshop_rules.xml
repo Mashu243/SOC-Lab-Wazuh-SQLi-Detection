@@ -1,19 +1,21 @@
 <group name="web,app,juiceshop_detection">
   <!--
-    v2 — naprawione 12.12.2026:
-    * Stare ID 100010-100015 usuniete: 100010 kolidowalo z LSASS w local_rules.xml
-      (wazuh-logtest: "Rule ID '100010' is duplicated. Only the first occurrence will be considered."),
-      a 100011 czekalo na 100010-SQL, a dostawalo 100010-LSASS.
-    * Nowe ID 100020-100025 — nie ma ich w local_rules.xml (tam sa 100001, 100002, 100010).
-    * Regex w typie pcre2: domyslny OS_Regex w Wazuh nie obsluguje poprawnie
-      alternacji | i (?i), dlatego 100015 nigdy nie odpalalo mimo "script>" w URL.
-      Z type="pcre2" wzorce dzialaja jak w Pythonie / normalnym regexie.
-    * 100020 szuka SQLi w URL (Apache log nie ma SQLITE_ERROR), a nie w bledzie bazy.
-    * 100024 szuka tez /etc/passwd, bo curl normalizuje ../../ do /etc/passwd w logu.
+    v2.2 — naprawione 12.12.2026:
+    * Stare ID 100010-100015 usuniete: 100010 kolidowalo z LSASS w local_rules.xml.
+    * Nowe ID 100020-100025.
+    * KLUCZOWA POPRAWKA: reguly webowe musza byc dziecmi 31100 (Access log messages grouped),
+      bo Wazuh dopasowuje reguly hierarchicznie po dekoderze web-accesslog.
+      Bez <if_sid>31100</if_sid> reguly top-level w ogole nie sa sprawdzane dla logow Apache.
+      Wbudowane: 31106 ma <if_sid>31103, 31104, 31105</if_sid> i <id>^200</id>,
+      31120 ma <if_sid>31100</if_sid> i <id>^50</id>.
+    * Wzorce sa na polu <url> (wyciagnietym przez dekoder), a nie na calym logu.
+      <url type="pcre2"> dziala jak normalny regex.
+    * 100020 szuka SQLi w URL, 100024 szuka tez /etc/passwd (curl normalizuje ../).
   -->
 
   <rule id="100020" level="7">
-    <regex type="pcre2">(?i)('|%27|%22)(\s|%20|\+)*(or|union|and)(\s|%20|\+)|union(\s|%20|\+)+select|'\s*or\s*'|%27%20or%20</regex>
+    <if_sid>31100</if_sid>
+    <url type="pcre2">(?i)('|%27|%22)(\s|%20|\+)*(or|union|and)(\s|%20|\+)|union(\s|%20|\+)+select|'\s*or\s*'|%27%20or%20</url>
     <description>Juice Shop: Wykryto pojedynczy atak SQL Injection w URL</description>
     <mitre>
       <id>T1190</id>
@@ -29,7 +31,8 @@
   </rule>
 
   <rule id="100022" level="3">
-    <match> 404 </match>
+    <if_sid>31100</if_sid>
+    <id>^404</id>
     <description>Juice Shop: Zasob nie zostal odnaleziony (HTTP 404)</description>
   </rule>
 
@@ -42,7 +45,8 @@
   </rule>
 
   <rule id="100024" level="11">
-    <regex type="pcre2">(?i)(\.\./|%2e%2e|%252e|/etc/passwd|/etc/shadow)</regex>
+    <if_sid>31100</if_sid>
+    <url type="pcre2">(?i)(\.\./|%2e%2e|%252e|/etc/passwd|/etc/shadow)</url>
     <description>Juice Shop: Wykryto probe ataku Directory / Path Traversal</description>
     <mitre>
       <id>T1083</id>
@@ -50,7 +54,8 @@
   </rule>
 
   <rule id="100025" level="10">
-    <regex type="pcre2">(?i)(&lt;script|%3cscript|onerror\s*=|javascript:|alert\s*\()</regex>
+    <if_sid>31100</if_sid>
+    <url type="pcre2">(?i)(&lt;script|%3cscript|onerror\s*=|javascript:|alert\s*\()</url>
     <description>Juice Shop: Wykryto probe ataku Cross-Site Scripting (XSS)</description>
     <mitre>
       <id>T1059.007</id>
