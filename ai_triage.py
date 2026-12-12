@@ -225,7 +225,16 @@ def call_ai(base_url: str, api_key: str, model: str, batch: list[dict],
                       headers={"Authorization": f"Bearer {api_key}"},
                       payload=payload, timeout=timeout, verify_ssl=True)
     try:
-        content = resp["choices"][0]["message"]["content"]
+        msg = resp["choices"][0]["message"]
+        content = msg.get("content")
+        if content is None:
+            # GLM czasem zwraca pusta tresc, a rozumowanie w reasoning_content
+            content = msg.get("reasoning_content")
+        if content is None:
+            raise RuntimeError(
+                "AI zwrocilo pusta odpowiedz (content=None). "
+                "Sprobuj mniejszy --batch-size (np. 2) albo inny model, np. --model openai/gpt-oss-20b. "
+                f"Surowa odpowiedz: {str(resp)[:300]}")
     except (KeyError, IndexError, TypeError) as exc:
         raise RuntimeError(f"Nieoczekiwana odpowiedz AI: {str(resp)[:300]}") from exc
     return parse_ai_json(content)
@@ -233,6 +242,8 @@ def call_ai(base_url: str, api_key: str, model: str, batch: list[dict],
 
 def parse_ai_json(content: str) -> list[dict]:
     """Wyciagnij JSON nawet jesli model dodal troche tekstu wokol."""
+    if not isinstance(content, str):
+        raise RuntimeError(f"AI zwrocilo odpowiedz nie-tekstowa: {content!r}"[:300])
     content = content.strip()
     # usun ewentualne ```json ... ```
     content = re.sub(r"^```(?:json)?\s*", "", content)
@@ -346,7 +357,7 @@ def main() -> int:
         batch = slimmed[i:i + args.batch_size]
         try:
             results = call_ai(args.ai_base_url, args.api_key, args.model, batch, examples, args.timeout)
-        except RuntimeError as exc:
+        except (RuntimeError, AttributeError, TypeError, ValueError) as exc:
             print(f"Blad AI (batch {i // args.batch_size + 1}): {exc}", file=sys.stderr)
             continue
         all_results.extend(validate(results, batch))
