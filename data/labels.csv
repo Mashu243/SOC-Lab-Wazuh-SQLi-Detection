@@ -1,0 +1,122 @@
+alert_id,timestamp,rule_id,rule_level,agent,src_ip,attack,mitre,label,notes
+1797095488.94801,2026-12-12T17:11:28.331+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,mój test SQLi z Kali.
+1797095486.94552,2026-12-12T17:11:26.855+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,mój test SQLi z Kali.
+1797095486.94303,2026-12-12T17:11:26.327+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,mój test SQLi z Kali.
+1797095484.94054,2026-12-12T17:11:24.329+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,mój test SQLi z Kali.
+1797095484.93805,2026-12-12T17:11:24.327+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,mój test SQLi z Kali.
+1797095482.93307,2026-12-12T17:11:22.328+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797095482.93556,2026-12-12T17:11:22.325+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797095480.93058,2026-12-12T17:11:20.319+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797095478.92809,2026-12-12T17:11:18.848+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797095478.92560,2026-12-12T17:11:18.321+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797095303.92311,2026-12-12T17:08:23.957+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797095301.92062,2026-12-12T17:08:21.958+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797095299.91813,2026-12-12T17:08:19.954+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797095297.91564,2026-12-12T17:08:17.951+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797095295.91315,2026-12-12T17:08:15.949+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797094754.91066,2026-12-12T16:59:14.138+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797094752.90817,2026-12-12T16:59:12.135+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797094750.90568,2026-12-12T16:59:10.132+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797094748.90319,2026-12-12T16:59:08.130+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797094746.90070,2026-12-12T16:59:06.128+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797094724.89821,2026-12-12T16:58:44.097+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797094722.89572,2026-12-12T16:58:42.094+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797094720.89323,2026-12-12T16:58:40.096+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797094716.89074,2026-12-12T16:58:36.296+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797094714.88825,2026-12-12T16:58:34.208+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797093957.88452,2026-12-12T16:45:57.291+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797093957.88014,2026-12-12T16:45:57.290+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797093957.87449,2026-12-12T16:45:57.246+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797093951.87076,2026-12-12T16:45:51.279+0000,5502,3,kali-endpoint,192.168.10.40,,,benign,zdarzenie systemowe agenta
+1797093947.86674,2026-12-12T16:45:47.260+0000,510,7,kali-endpoint,192.168.10.40,,,benign,zdarzenie systemowe agenta
+1797093947.86280,2026-12-12T16:45:47.255+0000,510,7,kali-endpoint,192.168.10.40,,,benign,zdarzenie systemowe agenta
+1797093947.85878,2026-12-12T16:45:47.247+0000,510,7,kali-endpoint,192.168.10.40,,,benign,zdarzenie systemowe agenta
+1797093947.85484,2026-12-12T16:45:47.240+0000,510,7,kali-endpoint,192.168.10.40,,,benign,zdarzenie systemowe agenta
+1797093947.85078,2026-12-12T16:45:47.230+0000,510,7,kali-endpoint,192.168.10.40,,,benign,zdarzenie systemowe agenta
+1797093947.84680,2026-12-12T16:45:47.218+0000,510,7,kali-endpoint,192.168.10.40,,,benign,zdarzenie systemowe agenta
+1797093944.84345,2026-12-12T16:45:44.830+0000,503,3,kali-endpoint,192.168.10.40,,,benign,zdarzenie systemowe agenta
+1797092907.83998,2026-12-12T16:28:27.119+0000,504,3,kali-endpoint,192.168.10.40,,,benign,zdarzenie systemowe agenta
+1797096559.107142,2026-12-12T17:29:19.114+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096559.106703,2026-12-12T17:29:19.114+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096559.106173,2026-12-12T17:29:19.072+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096114.105799,2026-12-12T17:21:54.407+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096114.105360,2026-12-12T17:21:54.405+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096114.104830,2026-12-12T17:21:54.397+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096114.104456,2026-12-12T17:21:54.395+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096114.104017,2026-12-12T17:21:54.393+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096114.103439,2026-12-12T17:21:54.392+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096114.103065,2026-12-12T17:21:54.389+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096114.102626,2026-12-12T17:21:54.385+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096114.102048,2026-12-12T17:21:54.384+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096078.101235,2026-12-12T17:21:18.358+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096078.101674,2026-12-12T17:21:18.358+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096078.100657,2026-12-12T17:21:18.280+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096020.100283,2026-12-12T17:20:20.255+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096020.99845,2026-12-12T17:20:20.255+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096020.99316,2026-12-12T17:20:20.214+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096014.98943,2026-12-12T17:20:14.213+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096014.98505,2026-12-12T17:20:14.213+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096014.97976,2026-12-12T17:20:14.210+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797096006.97180,2026-12-12T17:20:06.237+0000,651,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797095978.96369,2026-12-12T17:19:38.216+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797095978.96742,2026-12-12T17:19:38.216+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797095978.95840,2026-12-12T17:19:38.172+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797095920.95050,2026-12-12T17:18:40.142+0000,651,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797103582.110016,2026-12-12T19:26:22.328+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797103582.109766,2026-12-12T19:26:22.327+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797103580.109516,2026-12-12T19:26:20.365+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797103580.109266,2026-12-12T19:26:20.323+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797103578.108766,2026-12-12T19:26:18.320+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797103578.109016,2026-12-12T19:26:18.320+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797103576.108516,2026-12-12T19:26:16.319+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797103576.108266,2026-12-12T19:26:16.319+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797103574.108016,2026-12-12T19:26:14.359+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797103574.107766,2026-12-12T19:26:14.317+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797103564.107516,2026-12-12T19:26:04.554+0000,100002,7,kali-endpoint,192.168.118.128,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797104276.130884,2026-12-12T19:37:56.992+0000,31106,6,kali-endpoint,::ffff:172.17.0.1,web_attack,T1190,TP,moj test z Kali / Juice Shop
+1797104276.130359,2026-12-12T19:37:56.812+0000,31106,6,kali-endpoint,::ffff:172.17.0.1,web_attack,T1190,TP,moj test z Kali / Juice Shop
+1797104274.129834,2026-12-12T19:37:54.749+0000,31106,6,kali-endpoint,::ffff:172.17.0.1,web_attack,T1190,TP,moj test z Kali / Juice Shop
+1797104272.129309,2026-12-12T19:37:52.989+0000,31106,6,kali-endpoint,::ffff:172.17.0.1,web_attack,T1190,TP,moj test z Kali / Juice Shop
+1797104272.128784,2026-12-12T19:37:52.745+0000,31106,6,kali-endpoint,::ffff:172.17.0.1,web_attack,T1190,TP,moj test z Kali / Juice Shop
+1797104270.128406,2026-12-12T19:37:50.817+0000,31122,5,kali-endpoint,::ffff:172.17.0.1,web_attack,T1190,TP,moj test z Kali / Juice Shop
+1797104270.128028,2026-12-12T19:37:50.774+0000,31122,5,kali-endpoint,::ffff:172.17.0.1,web_attack,T1190,TP,moj test z Kali / Juice Shop
+1797104268.127650,2026-12-12T19:37:48.726+0000,31122,5,kali-endpoint,::ffff:172.17.0.1,web_attack,T1190,TP,moj test z Kali / Juice Shop
+1797104266.127272,2026-12-12T19:37:46.780+0000,31122,5,kali-endpoint,::ffff:172.17.0.1,web_attack,T1190,TP,moj test z Kali / Juice Shop
+1797104266.126894,2026-12-12T19:37:46.731+0000,31122,5,kali-endpoint,::ffff:172.17.0.1,web_attack,T1190,TP,moj test z Kali / Juice Shop
+1797104243.125952,2026-12-12T19:37:23.001+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104242.125512,2026-12-12T19:37:22.996+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104242.126519,2026-12-12T19:37:22.996+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104236.125137,2026-12-12T19:37:16.986+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104234.124526,2026-12-12T19:37:14.765+0000,533,7,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104232.124123,2026-12-12T19:37:12.493+0000,510,7,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104232.123728,2026-12-12T19:37:12.488+0000,510,7,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104232.123325,2026-12-12T19:37:12.467+0000,510,7,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104232.122930,2026-12-12T19:37:12.450+0000,510,7,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104232.122523,2026-12-12T19:37:12.442+0000,510,7,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104232.122124,2026-12-12T19:37:12.436+0000,510,7,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104230.121788,2026-12-12T19:37:10.598+0000,503,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104228.121450,2026-12-12T19:37:08.673+0000,506,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104227.121010,2026-12-12T19:37:07.337+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104227.120463,2026-12-12T19:37:07.295+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104209.120023,2026-12-12T19:36:49.318+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104209.118254,2026-12-12T19:36:49.318+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104209.118694,2026-12-12T19:36:49.318+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104209.119069,2026-12-12T19:36:49.318+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104209.119648,2026-12-12T19:36:49.318+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104209.117747,2026-12-12T19:36:49.276+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104191.117372,2026-12-12T19:36:31.261+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104191.116932,2026-12-12T19:36:31.260+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104191.116361,2026-12-12T19:36:31.257+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104173.115986,2026-12-12T19:36:13.284+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104173.115546,2026-12-12T19:36:13.284+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104173.114937,2026-12-12T19:36:13.239+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104123.114562,2026-12-12T19:35:23.208+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104123.114122,2026-12-12T19:35:23.207+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104123.113561,2026-12-12T19:35:23.190+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104105.113186,2026-12-12T19:35:05.183+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104105.112195,2026-12-12T19:35:05.181+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104105.112746,2026-12-12T19:35:05.181+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104105.111313,2026-12-12T19:35:05.177+0000,5502,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104105.110873,2026-12-12T19:35:05.175+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104105.111688,2026-12-12T19:35:05.173+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797104036.110266,2026-12-12T19:33:56.872+0000,533,7,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
