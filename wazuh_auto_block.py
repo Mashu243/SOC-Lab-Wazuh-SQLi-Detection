@@ -20,7 +20,16 @@ Uzycie (z katalogu repo, na maszynie, ktora widzi Wazuh):
     python3 wazuh_auto_block.py --no-verify-ssl --unblock 192.168.1.50 --agent-id 001
 
 Wymaga: WAZUH_BASE_URL, WAZUH_USERNAME, WAZUH_PASSWORD
+(Manager API, do Active Response) oraz WAZUH_INDEXER_URL,
+WAZUH_INDEXER_USERNAME, WAZUH_INDEXER_PASSWORD (Indexer, do alertow)
 w zmiennych srodowiskowych lub w pliku .env (ladowany, jesli jest).
+Haslo indexera to haslo admin do dashboardu (domyslnie SecretPassword,
+w docker-compose jako INDEXER_PASSWORD) — NIE haslo wazuh-wui.
+
+UWAGA WAZUH 4.14: Manager API (port 55000) NIE MA juz endpointu /alerts
+(zwraca 404). Alerty sa tylko w Indexerze (OpenSearch, port 9200,
+indeks wazuh-alerts-*). Dlatego alerty pobieramy z Indexera,
+a Manager API sluzy tylko do tokenu i Active Response.
 
 UWAGA DO LABU: atakujesz Juice Shop zwykle z Kali, czyli z IP
 prywatnego. Dlatego prywatne IP NIE sa automatycznie na allowliscie.
@@ -46,7 +55,7 @@ from pathlib import Path
 from typing import Any
 
 # Tylko te reguly moga doprowadzic do blokady (wysoki poziom, korelacja).
-BLOCK_RULE_IDS = {"100011", "100013", "100014", "100015"}
+BLOCK_RULE_IDS = {"100011", "100013", "100014", "100015", "10002"}
 MIN_LEVEL = 10
 MIN_ALERTS_PER_IP = 3
 DEFAULT_LOOKBACK_MINUTES = 15
@@ -74,6 +83,12 @@ def parse_args() -> argparse.Namespace:
                    help="Adres API Wazuh, np. https://192.168.1.10:55000")
     p.add_argument("--username", default=os.getenv("WAZUH_USERNAME", "wazuh-wui"))
     p.add_argument("--password", default=os.getenv("WAZUH_PASSWORD"))
+    p.add_argument("--indexer-url", default=os.getenv("WAZUH_INDEXER_URL"),
+                   help="Adres Indexera, np. https://192.168.1.10:9200; "
+                        "jesli pusty, wyliczany z --base-url (ten sam host, port 9200)")
+    p.add_argument("--indexer-username", default=os.getenv("WAZUH_INDEXER_USERNAME", "admin"))
+    p.add_argument("--indexer-password", default=os.getenv("WAZUH_INDEXER_PASSWORD"),
+                   help="Haslo admin do Indexera/dashboardu (INDEXER_PASSWORD)")
     p.add_argument("--agent-id", default=os.getenv("WAZUH_AGENT_ID", DEFAULT_AGENT_ID),
                    help="Agent, na ktorym ma zadzialac firewall-drop (domyslnie 001)")
     p.add_argument("--lookback-minutes", type=int, default=DEFAULT_LOOKBACK_MINUTES)
@@ -103,6 +118,12 @@ def _ssl_context(verify: bool) -> ssl.SSLContext:
 
 def _http_json(method: str, url: str, *, headers: dict, payload: dict | None = None,
                timeout: int = 20, verify_ssl: bool = True) -> Any:
+    # OpenSearch (Indexer) wymaga Content-Type: application/json,
+    # inaczej zwraca 406. urllib bez tego naglowka wysyla
+    # application/x-www-form-urlencoded.
+    headers = dict(headers)
+    if payload is not None:
+        headers.setdefault("Content-Type", "application/json")
     data = json.dumps(payload).encode() if payload is not None else None
     req = urllib.request.Request(url=url, data=data, headers=headers, method=method.upper())
     try:
@@ -117,24 +138,69 @@ def _http_json(method: str, url: str, *, headers: dict, payload: dict | None = N
 
 
 def get_token(base_url: str, username: str, password: str, verify_ssl: bool) -> str:
+    # UWAGA: ?raw=true zwraca token jako CZYSTY TEKST (JWT), a nie JSON,
+    # wiec nie wolno go parsowac przez json.loads — stad wczesniejszy
+    # JSONDecodeError w _http_json. Czytamy odpowiedz jako tekst.
     creds = base64.b64encode(f"{username}:{password}".encode()).decode()
     url = f"{base_url.rstrip('/')}/security/user/authenticate?raw=true"
-    resp = _http_json("POST", url, headers={"Authorization": f"Basic {creds}"},
-                      verify_ssl=verify_ssl)
-    if isinstance(resp, str):
-        return resp.strip()
-    if isinstance(resp, dict) and resp.get("data"):
-        return str(resp["data"]).strip()
-    raise RuntimeError("Nie udalo sie pobrac tokenu z API Wazuh.")
+    req = urllib.request.Request(url=url, headers={"Authorization": f"Basic {creds}"},
+                                 method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=20,
+                                    context=_ssl_context(verify_ssl)) as resp:
+            body = resp.read().decode("utf-8").strip()
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"HTTP {exc.code} dla {url}: {exc.read().decode(errors='ignore')}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"Blad polaczenia {url}: {exc}") from exc
+    if not body:
+        raise RuntimeError("API Wazuh zwrocilo pusty token.")
+    # Na wszelki wypadek: gdyby serwer zwrocil JSON {"data": {"token": ...}}
+    if body.startswith("{"):
+        try:
+            data = json.loads(body)
+            token = data.get("data", {}).get("token") if isinstance(data, dict) else None
+            if token:
+                return str(token).strip()
+        except json.JSONDecodeError:
+            pass
+    return body
 
 
-def get_alerts(base_url: str, token: str, limit: int, verify_ssl: bool) -> list[dict]:
-    params = urllib.parse.urlencode({"limit": str(limit), "sort": "-timestamp"})
-    url = f"{base_url.rstrip('/')}/alerts?{params}"
-    resp = _http_json("GET", url, headers={"Authorization": f"Bearer {token}"},
-                      verify_ssl=verify_ssl)
-    items = resp.get("data", {}).get("affected_items", []) if isinstance(resp, dict) else []
-    return [a for a in items if isinstance(a, dict)]
+def default_indexer_url(base_url: str) -> str:
+    host = urllib.parse.urlparse(base_url).hostname or "localhost"
+    return f"https://{host}:9200"
+
+
+def get_alerts(indexer_url: str, username: str, password: str,
+               lookback_minutes: int, limit: int, verify_ssl: bool) -> list[dict]:
+    """Alerty z Indexera (OpenSearch), nie z Manager API /alerts (404 w 4.14).
+
+    Filtrowanie po czasie jest w zapytaniu DSL; po regulach/poziomie
+    filtrujemy pozniej w Pythonie, zeby nie zalezec od typow pol w indeksie.
+    """
+    creds = base64.b64encode(f"{username}:{password}".encode()).decode()
+    url = f"{indexer_url.rstrip('/')}/wazuh-alerts-*/_search"
+    payload = {
+        "size": limit,
+        "sort": [{"timestamp": {"order": "desc"}}],
+        "query": {"bool": {"filter": [
+            {"range": {"timestamp": {"gte": f"now-{lookback_minutes}m"}}},
+        ]}},
+    }
+    resp = _http_json("POST", url,
+                      headers={"Authorization": f"Basic {creds}"},
+                      payload=payload, verify_ssl=verify_ssl)
+    hits = resp.get("hits", {}).get("hits", []) if isinstance(resp, dict) else []
+    alerts: list[dict] = []
+    for hit in hits:
+        src = hit.get("_source") if isinstance(hit, dict) else None
+        if not isinstance(src, dict):
+            continue
+        src = dict(src)
+        src.setdefault("id", hit.get("_id", ""))
+        alerts.append(src)
+    return alerts
 
 
 def parse_ts(value: str) -> dt.datetime | None:
@@ -195,9 +261,15 @@ def main() -> int:
     if not args.base_url or not args.password:
         print("Brak WAZUH_BASE_URL lub WAZUH_PASSWORD — ustaw je w .env.", file=sys.stderr)
         return 2
+    if not args.unblock and not args.indexer_password:
+        print("Brak WAZUH_INDEXER_PASSWORD — to haslo admin do dashboardu/indexera "
+              "(INDEXER_PASSWORD, domyslnie SecretPassword), nie haslo wazuh-wui. "
+              "Ustaw je w .env.", file=sys.stderr)
+        return 2
 
     verify = not args.no_verify_ssl
     allowlist = build_allowlist(args.base_url, args.allowlist)
+    indexer_url = args.indexer_url or default_indexer_url(args.base_url)
 
     try:
         token = get_token(args.base_url, args.username, args.password, verify)
@@ -218,7 +290,8 @@ def main() -> int:
             log_action("UNBLOCKED", ip, f"agent={args.agent_id} api={resp}")
             return 0
 
-        alerts = get_alerts(args.base_url, token, args.limit, verify)
+        alerts = get_alerts(indexer_url, args.indexer_username, args.indexer_password,
+                            args.lookback_minutes, args.limit, verify)
     except RuntimeError as exc:
         print(f"Blad API: {exc}", file=sys.stderr)
         return 1
