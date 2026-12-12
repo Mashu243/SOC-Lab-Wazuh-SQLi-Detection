@@ -1,40 +1,56 @@
 <group name="web,app,juiceshop_detection">
-  <rule id="100010" level="5">
-    <match>SQLITE_ERROR</match>
-    <description>Juice Shop: Wykryto pojedynczy blad zapytania SQL</description>
-  </rule>
+  <!--
+    v2 — naprawione 12.12.2026:
+    * Stare ID 100010-100015 usuniete: 100010 kolidowalo z LSASS w local_rules.xml
+      (wazuh-logtest: "Rule ID '100010' is duplicated. Only the first occurrence will be considered."),
+      a 100011 czekalo na 100010-SQL, a dostawalo 100010-LSASS.
+    * Nowe ID 100020-100025 — nie ma ich w local_rules.xml (tam sa 100001, 100002, 100010).
+    * Regex w typie pcre2: domyslny OS_Regex w Wazuh nie obsluguje poprawnie
+      alternacji | i (?i), dlatego 100015 nigdy nie odpalalo mimo "script>" w URL.
+      Z type="pcre2" wzorce dzialaja jak w Pythonie / normalnym regexie.
+    * 100020 szuka SQLi w URL (Apache log nie ma SQLITE_ERROR), a nie w bledzie bazy.
+    * 100024 szuka tez /etc/passwd, bo curl normalizuje ../../ do /etc/passwd w logu.
+  -->
 
-  <rule id="100011" level="12" frequency="5" timeframe="60">
-    <if_matched_sid>100010</if_matched_sid>
-    <description>Juice Shop: Wielokrotne bledy SQL (automatyczny atak SQLi)</description>
+  <rule id="100020" level="7">
+    <match type="pcre2">(?i)('|%27|%22)(\s|%20|\+)*(or|union|and)(\s|%20|\+)|union(\s|%20|\+)+select|'\s*or\s*'|%27%20or%20</match>
+    <description>Juice Shop: Wykryto pojedynczy atak SQL Injection w URL</description>
     <mitre>
       <id>T1190</id>
     </mitre>
   </rule>
 
-  <rule id="100012" level="3">
+  <rule id="100021" level="12" frequency="5" timeframe="60">
+    <if_matched_sid>100020</if_matched_sid>
+    <description>Juice Shop: Wielokrotne ataki SQLi (automatyczny atak SQL Injection)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <rule id="100022" level="3">
     <match> 404 </match>
     <description>Juice Shop: Zasob nie zostal odnaleziony (HTTP 404)</description>
   </rule>
 
-  <rule id="100013" level="10" frequency="8" timeframe="30">
-    <if_matched_sid>100012</if_matched_sid>
+  <rule id="100023" level="10" frequency="8" timeframe="30">
+    <if_matched_sid>100022</if_matched_sid>
     <description>Juice Shop: Wykryto automatyczne skanowanie katalogow (seria 404)</description>
     <mitre>
       <id>T1083</id>
     </mitre>
   </rule>
 
-  <rule id="100014" level="11">
-    <regex>\.\./|%2e%2e%2f|%2e%2e/</regex>
+  <rule id="100024" level="11">
+    <match type="pcre2">(?i)(\.\./|%2e%2e|%252e|/etc/passwd|/etc/shadow)</match>
     <description>Juice Shop: Wykryto probe ataku Directory / Path Traversal</description>
     <mitre>
       <id>T1083</id>
     </mitre>
   </rule>
 
-  <rule id="100015" level="10">
-    <regex>script>|%3Cscript|onerror=|javascript:|alert\(</regex>
+  <rule id="100025" level="10">
+    <match type="pcre2">(?i)(&lt;script|%3cscript|onerror\s*=|javascript:|alert\s*\()</match>
     <description>Juice Shop: Wykryto probe ataku Cross-Site Scripting (XSS)</description>
     <mitre>
       <id>T1059.007</id>
