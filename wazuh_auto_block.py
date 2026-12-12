@@ -11,7 +11,12 @@ BEZPIECZNA WERSJA — roznice wzgledem starej:
   * Allowlista: nigdy nie blokuj 127.0.0.1, IP managera Wazuh
     (wyciagane z WAZUH_BASE_URL) ani IP z ALLOWLIST_IPS.
   * Kazda decyzja jest logowana do blocked_ips.log (audyt).
-  * Jest tez --unblock, zeby cofnac blokade po tescie.
+  * Blokada jest CZASOWA: domyslnie firewall-drop3600, czyli 3600 s (1 h),
+    po czym Wazuh sam wysyla "delete" i usuwa regule z iptables.
+  * --unblock NIE wysyla juz komendy przez API, bo stockowy Wazuh
+    nie potrafi odblokowac przez API (komenda z arguments ["delete"]
+    dodawala drugi DROP zamiast usuwac). --unblock wypisuje tylko
+    polecenia do recznego usuniecia reguly na agencie Kali.
 
 Uzycie (z katalogu repo, na maszynie, ktora widzi Wazuh):
     cp .env.example .env   # i uzupelnij haslo
@@ -55,11 +60,11 @@ from pathlib import Path
 from typing import Any
 
 # Tylko te reguly moga doprowadzic do blokady (wysoki poziom, korelacja).
-BLOCK_RULE_IDS = {"100011", "100013", "100014", "100015", "10002"}
-MIN_LEVEL = 10
+BLOCK_RULE_IDS = {"100002", "100011", "100013", "100014", "100015"}
+MIN_LEVEL = 7
 MIN_ALERTS_PER_IP = 3
-DEFAULT_LOOKBACK_MINUTES = 15
-DEFAULT_AGENT_ID = "001"
+DEFAULT_LOOKBACK_MINUTES = 30
+DEFAULT_AGENT_ID = "005"
 LOG_FILE = Path("blocked_ips.log")
 
 
@@ -99,6 +104,9 @@ def parse_args() -> argparse.Namespace:
                    help="Dodatkowe IP, ktorych nigdy nie blokuj, po przecinku")
     p.add_argument("--execute-block", action="store_true",
                    help="DOPERO ta flaga naprawde blokuje. Bez niej tylko dry-run.")
+    p.add_argument("--block-seconds", type=int, default=3600,
+                   help="Na ile sekund zablokowac (domyslnie 3600 = 1 h); "
+                        "po tym czasie Wazuh sam odblokowuje (komenda firewall-drop3600)")
     p.add_argument("--unblock", metavar="IP",
                    help="Odblokuj podane IP (zamiast blokowac) i zakoncz.")
     p.add_argument("--no-verify-ssl", action="store_true",
@@ -214,10 +222,17 @@ def parse_ts(value: str) -> dt.datetime | None:
 
 
 def extract_ip(alert: dict) -> str:
+    # Juice Shop log nie ma data.srcip — atakujacy to sam agent Kali,
+    # wiec IP bierzemy z agent.ip jako fallback (tak samo jak collect_alerts).
+    # W produkcji to byloby IP monitorowanego hosta, nie atakujacego —
+    # w labie, gdzie atakujesz z Kali, to jest wlasnie IP atakujacego.
     data = alert.get("data") or {}
     for key in ("srcip", "src_ip", "ip"):
-        if isinstance(data.get(key), str):
+        if isinstance(data.get(key), str) and data[key]:
             return data[key]
+    agent = alert.get("agent") or {}
+    if isinstance(agent, dict) and isinstance(agent.get("ip"), str) and agent["ip"]:
+        return agent["ip"]
     return ""
 
 
@@ -242,13 +257,15 @@ def log_action(action: str, ip: str, detail: str) -> None:
 
 
 def run_active_response(base_url: str, token: str, agent_id: str, ip: str,
-                        action: str, verify_ssl: bool, timeout: int) -> dict:
-    """action: 'add' (blokuj) albo 'delete' (odblokuj)."""
+                        block_seconds: int, verify_ssl: bool, timeout: int) -> dict:
+    """Blokada czasowa: komenda firewall-drop<sekundy>, np. firewall-drop3600.
+    Wazuh sam wysyla potem "delete" i usuwa regule po tym czasie.
+    NIE uzywac arguments ["delete"] — stockowy Wazuh tego nie obsluguje
+    i dodaje drugi DROP zamiast usuwac (sprawdzone 12.12.2026 w logu agenta)."""
     params = urllib.parse.urlencode({"agents_list": agent_id})
     url = f"{base_url.rstrip('/')}/active-response?{params}"
     payload = {
-        "command": "!firewall-drop",
-        "arguments": [action],
+        "command": f"firewall-drop{int(block_seconds)}",
         "alert": {"data": {"srcip": ip}},
     }
     return _http_json("PUT", url, headers={"Authorization": f"Bearer {token}"},
@@ -274,7 +291,10 @@ def main() -> int:
     try:
         token = get_token(args.base_url, args.username, args.password, verify)
 
-        # Tryb odblokowania: bez pobierania alertow.
+        # Tryb odblokowania: stockowy Wazuh NIE potrafi odblokowac przez API.
+        # Wyslanie arguments ["delete"] dodawalo drugi DROP (log agenta 12.12.2026).
+        # Dlatego nie wysylamy zadnej komendy API — wypisujemy tylko
+        # polecenia do recznego usuniecia na agencie Kali.
         if args.unblock:
             ip = args.unblock.strip()
             try:
@@ -282,12 +302,12 @@ def main() -> int:
             except ValueError:
                 print(f"Nieprawidlowy IP: {ip}", file=sys.stderr)
                 return 2
-            if not args.execute_block:
-                print(f"DRY-RUN: odblokowalbym {ip} na agencie {args.agent_id} (dodaj --execute-block).")
-                return 0
-            resp = run_active_response(args.base_url, token, args.agent_id, ip,
-                                       "delete", verify, args.timeout)
-            log_action("UNBLOCKED", ip, f"agent={args.agent_id} api={resp}")
+            print(f"Stockowy Wazuh nie odblokowuje przez API. Usun recznie na Kali:")
+            print(f"  sudo iptables -D INPUT -s {ip} -j DROP")
+            print(f"  sudo iptables -L INPUT -n | grep {ip}")
+            print(f"  (powtarzaj pierwsza komende, az grep nic nie pokaze)")
+            print(f"Albo na agencie: sudo /var/ossec/active-response/bin/firewall-drop delete - {ip}")
+            log_action("UNBLOCK-MANUAL", ip, f"agent={args.agent_id}")
             return 0
 
         alerts = get_alerts(indexer_url, args.indexer_username, args.indexer_password,
@@ -299,6 +319,7 @@ def main() -> int:
     threshold = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=args.lookback_minutes)
     counts: Counter[str] = Counter()
     rules_seen: dict[str, set[str]] = {}
+    agent_for_ip: dict[str, str] = {}
     for alert in alerts:
         rule = alert.get("rule") or {}
         rule_id = str(rule.get("id", ""))
@@ -314,6 +335,9 @@ def main() -> int:
             continue
         counts[ip] += 1
         rules_seen.setdefault(ip, set()).add(rule_id)
+        agent_id = (alert.get("agent") or {}).get("id")
+        if agent_id:
+            agent_for_ip.setdefault(ip, str(agent_id))
 
     candidates = {ip: n for ip, n in counts.items() if n >= args.min_alerts}
     if not candidates:
@@ -329,14 +353,15 @@ def main() -> int:
             print(f"SKIP (allowlista): {ip} — {n} alertow, reguly {sorted(rules_seen[ip])}")
             log_action("SKIPPED-ALLOWLIST", ip, f"alerts={n} rules={sorted(rules_seen[ip])}")
             continue
-        detail = f"alerts={n} rules={sorted(rules_seen[ip])} agent={args.agent_id}"
+        target_agent = agent_for_ip.get(ip, args.agent_id)
+        detail = f"alerts={n} rules={sorted(rules_seen[ip])} agent={target_agent} block_seconds={args.block_seconds}"
         if not args.execute_block:
             print(f"DRY-RUN: zablokowalbym {ip} — {detail}")
             log_action("DRY-RUN", ip, detail)
             continue
         try:
-            resp = run_active_response(args.base_url, token, args.agent_id, ip,
-                                       "add", verify, args.timeout)
+            resp = run_active_response(args.base_url, token, target_agent, ip,
+                                       args.block_seconds, verify, args.timeout)
             log_action("BLOCKED", ip, f"{detail} api={resp}")
         except RuntimeError as exc:
             log_action("FAILED", ip, f"{detail} error={exc}")

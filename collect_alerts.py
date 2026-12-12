@@ -40,6 +40,7 @@ from typing import Any
 
 # Mapowanie Twoich reguł -> sugestia ataku i MITRE (do weryfikacji ręcznej!)
 RULE_MAP: dict[str, tuple[str, str]] = {
+    "100002": ("sqli", "T1190"),
     "100010": ("sqli", "T1190"),
     "100011": ("sqli", "T1190"),
     "100012": ("scan", "T1083"),
