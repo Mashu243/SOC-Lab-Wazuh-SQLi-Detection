@@ -13,7 +13,7 @@
   -->
 
   <rule id="100020" level="7">
-    <match type="pcre2">(?i)('|%27|%22)(\s|%20|\+)*(or|union|and)(\s|%20|\+)|union(\s|%20|\+)+select|'\s*or\s*'|%27%20or%20</match>
+    <regex type="pcre2">(?i)('|%27|%22)(\s|%20|\+)*(or|union|and)(\s|%20|\+)|union(\s|%20|\+)+select|'\s*or\s*'|%27%20or%20</regex>
     <description>Juice Shop: Wykryto pojedynczy atak SQL Injection w URL</description>
     <mitre>
       <id>T1190</id>
@@ -42,7 +42,7 @@
   </rule>
 
   <rule id="100024" level="11">
-    <match type="pcre2">(?i)(\.\./|%2e%2e|%252e|/etc/passwd|/etc/shadow)</match>
+    <regex type="pcre2">(?i)(\.\./|%2e%2e|%252e|/etc/passwd|/etc/shadow)</regex>
     <description>Juice Shop: Wykryto probe ataku Directory / Path Traversal</description>
     <mitre>
       <id>T1083</id>
@@ -50,7 +50,7 @@
   </rule>
 
   <rule id="100025" level="10">
-    <match type="pcre2">(?i)(&lt;script|%3cscript|onerror\s*=|javascript:|alert\s*\()</match>
+    <regex type="pcre2">(?i)(&lt;script|%3cscript|onerror\s*=|javascript:|alert\s*\()</regex>
     <description>Juice Shop: Wykryto probe ataku Cross-Site Scripting (XSS)</description>
     <mitre>
       <id>T1059.007</id>
