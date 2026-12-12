@@ -60,7 +60,7 @@ SYSTEM_PROMPT = (
     "\"attack_type\": str, \"summary_pl\": str, \"recommended_action\": "
     "\"monitor\"|\"investigate\"|\"block\"|\"ignore\", \"reasoning\": str}]}. "
     "summary_pl: jedno zdanie po polsku. reasoning: max 2 zdania. "
-    "Regula 100002 / SQLITE_ERROR po celowym zapytaniu SQLi to TP. "
+    "Reguly 100020/100021 (SQLi w URL), 100024 (traversal), 100025 (XSS) oraz 100002 / SQLITE_ERROR po celowym zapytaniu to TP. "
     "Reguly systemowe agenta 503/504/506/510/533/5402/5501/5502/651 to benign. "
     "Wbudowane reguly webowe 31106/31122 po zapytaniu z <script>, ../ lub ' OR 1=1 to TP. "
     "Jesli nie jestes pewien, daj verdict benign i confidence ponizej 0.6, "

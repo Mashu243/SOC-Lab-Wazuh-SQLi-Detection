@@ -60,7 +60,7 @@ from pathlib import Path
 from typing import Any
 
 # Tylko te reguly moga doprowadzic do blokady (wysoki poziom, korelacja).
-BLOCK_RULE_IDS = {"100002", "100011", "100013", "100014", "100015"}
+BLOCK_RULE_IDS = {"100002", "100011", "100013", "100014", "100015", "100020", "100021", "100023", "100024", "100025"}
 MIN_LEVEL = 7
 MIN_ALERTS_PER_IP = 3
 DEFAULT_LOOKBACK_MINUTES = 30

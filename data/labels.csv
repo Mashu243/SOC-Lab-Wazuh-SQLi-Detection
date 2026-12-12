@@ -120,3 +120,21 @@ alert_id,timestamp,rule_id,rule_level,agent,src_ip,attack,mitre,label,notes
 1797104105.110873,2026-12-12T19:35:05.175+0000,5501,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
 1797104105.111688,2026-12-12T19:35:05.173+0000,5402,3,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
 1797104036.110266,2026-12-12T19:33:56.872+0000,533,7,kali-endpoint,192.168.118.128,,,benign,zdarzenie systemowe agenta
+1797106764.141352,2026-12-12T20:19:24.499+0000,100025,10,kali-endpoint,::ffff:172.17.0.1,xss,T1059.007,TP,moj test z Kali / Juice Shop
+1797106764.140947,2026-12-12T20:19:24.097+0000,100025,10,kali-endpoint,::ffff:172.17.0.1,xss,T1059.007,TP,moj test z Kali / Juice Shop
+1797106762.140542,2026-12-12T20:19:22.492+0000,100025,10,kali-endpoint,::ffff:172.17.0.1,xss,T1059.007,TP,moj test z Kali / Juice Shop
+1797106762.140137,2026-12-12T20:19:22.095+0000,100025,10,kali-endpoint,::ffff:172.17.0.1,xss,T1059.007,TP,moj test z Kali / Juice Shop
+1797106760.139732,2026-12-12T20:19:20.491+0000,100025,10,kali-endpoint,::ffff:172.17.0.1,xss,T1059.007,TP,moj test z Kali / Juice Shop
+1797106760.138797,2026-12-12T20:19:20.097+0000,100021,12,kali-endpoint,::ffff:172.17.0.1,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797106758.138406,2026-12-12T20:19:18.140+0000,100020,7,kali-endpoint,::ffff:172.17.0.1,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797106758.138015,2026-12-12T20:19:18.140+0000,100020,7,kali-endpoint,::ffff:172.17.0.1,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797106756.137624,2026-12-12T20:19:16.115+0000,100020,7,kali-endpoint,::ffff:172.17.0.1,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797106756.137233,2026-12-12T20:19:16.073+0000,100020,7,kali-endpoint,::ffff:172.17.0.1,sqli,T1190,TP,moj test z Kali / Juice Shop
+1797106610.136987,2026-12-12T20:16:50.749+0000,502,3,wazuh.manager,,,,benign,zdarzenie systemowe agenta
+1797106443.136741,2026-12-12T20:14:03.068+0000,502,3,wazuh.manager,,,,benign,zdarzenie systemowe agenta
+1797106327.135257,2026-12-12T20:12:07.783+0000,19003,5,wazuh.manager,,,,benign,zdarzenie systemowe agenta
+1797106320.131655,2026-12-12T20:12:00.440+0000,19010,3,wazuh.manager,,,,benign,zdarzenie systemowe agenta
+1797106315.131409,2026-12-12T20:11:55.665+0000,502,3,wazuh.manager,,,,benign,zdarzenie systemowe agenta
+1797107071.141757,2026-12-12T20:24:31.697+0000,502,3,wazuh.manager,,,,benign,zdarzenie systemowe agenta
+1797107369.142413,2026-12-12T20:29:29.107+0000,100024,11,kali-endpoint,::ffff:172.17.0.1,traversal,T1083,TP,moj test z Kali / Juice Shop
+1797107351.142003,2026-12-12T20:29:11.088+0000,100024,11,kali-endpoint,::ffff:172.17.0.1,traversal,T1083,TP,moj test z Kali / Juice Shop
