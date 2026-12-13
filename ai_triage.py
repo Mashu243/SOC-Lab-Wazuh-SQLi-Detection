@@ -96,6 +96,13 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--api-key", default=os.getenv("AI_API_KEY") or os.getenv("NVIDIA_API_KEY"))
     p.add_argument("--model", default=os.getenv("AI_MODEL", DEFAULT_MODEL))
     p.add_argument("--ai-base-url", default=os.getenv("AI_BASE_URL", DEFAULT_BASE_URL))
+    p.add_argument("--no-think", action="store_true",
+                   help="Ollama qwen3: wylacz myslenie (reasoning_effort=none + /no_think). "
+                        "Obowiazkowe lokalnie na CPU — inaczej model mysli setki tokenow i przekracza timeout.")
+    p.add_argument("--provider", default="auto", choices=["auto", "openai", "ollama"],
+                   help="ollama = natywne API Ollamy /api/chat z think=false (pewniejsze niz /v1). "
+                        "Uzyj --provider ollama razem z --ai-base-url http://localhost:11434/v1 "
+                        "albo http://localhost:11434")
     p.add_argument("--dry-run", action="store_true", help="Nie wysylaj nic do AI, pokaz tylko co by wyslal")
     p.add_argument("--no-verify-ssl", action="store_true", help="Wylacz walidacje certyfikatu Wazuh (tylko lab)")
     p.add_argument("--timeout", type=int, default=60)
@@ -127,6 +134,9 @@ def _http_json(method: str, url: str, *, headers: dict, payload: dict | None = N
         raise RuntimeError(f"HTTP {exc.code} dla {url}: {exc.read().decode(errors='ignore')[:500]}") from exc
     except urllib.error.URLError as exc:
         raise RuntimeError(f"Blad polaczenia {url}: {exc}") from exc
+    except TimeoutError as exc:
+        raise RuntimeError(f"Timeout ({timeout}s) dla {url}: model nie odpowiedzial w czasie. "
+                           "Lokalnie na CPU uzyj --no-think i --batch-size 1.") from exc
 
 
 def default_indexer_url(base_url: str | None) -> str:
@@ -207,11 +217,15 @@ def few_shot_examples(labels_path: Path) -> str:
 
 
 def call_ai(base_url: str, api_key: str, model: str, batch: list[dict],
-            examples: str, timeout: int) -> list[dict]:
+            examples: str, timeout: int, no_think: bool = False) -> list[dict]:
     user = "Ocen te alerty Wazuh. Zwroc TYLKO JSON w podanym formacie.\n"
     if examples:
         user += f"Przyklady oznaczone recznie w labie:\n{examples}\n"
     user += "Alerty do oceny:\n" + json.dumps(batch, ensure_ascii=False, indent=1)
+    if no_think:
+        # qwen3 w Ollamie: /no_think w tresci + reasoning_effort=none w API OpenAI.
+        # Samo "think": false jest na /v1/chat/completions ignorowane przez Ollame.
+        user = "/no_think\n" + user
     payload = {
         "model": model,
         "messages": [
@@ -221,6 +235,8 @@ def call_ai(base_url: str, api_key: str, model: str, batch: list[dict],
         "temperature": 0.0,
         "max_tokens": 2000,
     }
+    if no_think:
+        payload["reasoning_effort"] = "none"
     resp = _http_json("POST", f"{base_url.rstrip('/')}/chat/completions",
                       headers={"Authorization": f"Bearer {api_key}"},
                       payload=payload, timeout=timeout, verify_ssl=True)
@@ -240,11 +256,61 @@ def call_ai(base_url: str, api_key: str, model: str, batch: list[dict],
     return parse_ai_json(content)
 
 
+def call_ai_ollama(base_url: str, model: str, batch: list[dict],
+                   examples: str, timeout: int) -> list[dict]:
+    """Natywne API Ollamy /api/chat — tu think=false naprawde dziala.
+
+    Wczesniejsza wersja przez /v1/chat/completions z reasoning_effort=none
+    na tym laptopie nadal przekraczala 180s: albo starsza Ollama ignoruje
+    reasoning_effort, albo szablon qwen3 i tak otwiera blok myslenia.
+    Natywne API przyjmuje "think": false na najwyzszym poziomie.
+    Dodatkowo ograniczamy kontekst do 4096 i odpowiedz do 1000 tokenow,
+    zeby CPU nie mielil ogromnego KV cache.
+    """
+    user = "Ocen te alerty Wazuh. Zwroc TYLKO JSON w podanym formacie.\n"
+    if "qwen" in model.lower():
+        # tylko qwen3 rozumie /no_think; dla gemmy to bylby zwykly tekst
+        user = "/no_think\n" + user
+    if examples:
+        user += f"Przyklady oznaczone recznie w labie:\n{examples}\n"
+    user += "Alerty do oceny:\n" + json.dumps(batch, ensure_ascii=False, indent=1)
+    # base_url moze byc .../v1 albo czysty http://localhost:11434 — ucinamy /v1
+    root = base_url.rstrip("/")
+    if root.endswith("/v1"):
+        root = root[:-3].rstrip("/")
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user},
+        ],
+        "stream": False,
+        "think": False,
+        "options": {
+            "temperature": 0.0,
+            "num_ctx": 4096,
+            "num_predict": 1000,
+        },
+    }
+    resp = _http_json("POST", f"{root}/api/chat",
+                      headers={}, payload=payload, timeout=timeout, verify_ssl=True)
+    try:
+        msg = resp["message"]
+        content = msg.get("content")
+        if content is None:
+            raise RuntimeError(f"Ollama zwrocila pusta odpowiedz. Surowa: {str(resp)[:300]}")
+    except (KeyError, TypeError) as exc:
+        raise RuntimeError(f"Nieoczekiwana odpowiedz Ollamy: {str(resp)[:300]}") from exc
+    return parse_ai_json(content)
+
+
 def parse_ai_json(content: str) -> list[dict]:
     """Wyciagnij JSON nawet jesli model dodal troche tekstu wokol."""
     if not isinstance(content, str):
         raise RuntimeError(f"AI zwrocilo odpowiedz nie-tekstowa: {content!r}"[:300])
     content = content.strip()
+    # usun ewentualny blok myslenia qwen3: <think>...</think>
+    content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL)
     # usun ewentualne ```json ... ```
     content = re.sub(r"^```(?:json)?\s*", "", content)
     content = re.sub(r"\s*```$", "", content)
@@ -345,19 +411,25 @@ def main() -> int:
         print(json.dumps(slimmed[0], ensure_ascii=False, indent=1)[:1000])
         return 0
 
-    if not args.api_key:
+    if not args.api_key and args.provider != "ollama":
         print("Brak AI_API_KEY (albo NVIDIA_API_KEY) w .env.\n"
               "Klucz NVIDIA Build (darmowy, do testow): https://build.nvidia.com\n"
               "W .env dopisz: AI_API_KEY=nvapi-TWOJ_KLUCZ\n"
               "Nigdy nie commituj .env.", file=sys.stderr)
         return 2
 
+    use_ollama = args.provider == "ollama" or (
+        args.provider == "auto" and "localhost:11434" in args.ai_base_url and args.no_think)
+
     all_results: list[dict] = []
     for i in range(0, len(slimmed), max(1, args.batch_size)):
         batch = slimmed[i:i + args.batch_size]
         try:
-            results = call_ai(args.ai_base_url, args.api_key, args.model, batch, examples, args.timeout)
-        except (RuntimeError, AttributeError, TypeError, ValueError) as exc:
+            if use_ollama:
+                results = call_ai_ollama(args.ai_base_url, args.model, batch, examples, args.timeout)
+            else:
+                results = call_ai(args.ai_base_url, args.api_key, args.model, batch, examples, args.timeout, no_think=args.no_think)
+        except (RuntimeError, AttributeError, TypeError, ValueError, TimeoutError) as exc:
             print(f"Blad AI (batch {i // args.batch_size + 1}): {exc}", file=sys.stderr)
             continue
         all_results.extend(validate(results, batch))
