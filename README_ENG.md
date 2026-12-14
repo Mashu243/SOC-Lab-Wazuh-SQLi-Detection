@@ -81,6 +81,7 @@ Error: SQLITE_ERROR: incomplete input
 ```
 
 * **Attacker's perspective view (Kali Linux):**
+  
   ![Terminal Kali - Ataki](wazuh_img/kali_attacks.png)
 
 ---
@@ -278,3 +279,5 @@ python -m streamlit run dashboard.py
 # http://localhost:8501
 ```
 Note: on Windows with a user installation, `streamlit` may not be on PATH, so run it with `python -m streamlit`.
+
+![Dashboard streamlit](wazuh_img/dashboard.png)
