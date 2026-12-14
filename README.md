@@ -71,6 +71,7 @@ curl -s "http://localhost:3000/rest/products/search?q='''%20OR%201=1--" > /dev/n
 Brak parametryzacji zapytania wywołał błąd wykonania silnika SQLite, zarejestrowany w strumieniu: `Error: SQLITE_ERROR: incomplete input`.
 
 * **Widok z perspektywy atakującego (Kali Linux):**
+  
   ![Terminal Kali - Ataki](wazuh_img/kali_attacks.png)
 
 ---
@@ -231,6 +232,8 @@ python -m streamlit run dashboard.py
 # http://localhost:8501
 ```
 Uwaga: na Windows z instalacją użytkownika `streamlit` może nie być w PATH, dlatego uruchamianie przez `python -m streamlit`.
+
+  ![Dashboard streamlit](wazuh_img/dashboard.png)
 
 ---
 
